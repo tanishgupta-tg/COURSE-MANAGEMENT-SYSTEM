@@ -1,0 +1,102 @@
+﻿<Window x:Class="EduInstituteApp.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:EduInstituteApp.UI"
+        xmlns:enums="clr-namespace:EduInstituteApp.UI.Enums"
+        mc:Ignorable="d"
+        Title="Dashboard" Height="560" Width="960">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel LastChildFill="True" Margin="0,0,0,8">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                <TextBlock Text="Category:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="CategoryCombo" Width="200" SelectionChanged="OnCategoryChanged">
+                    <ComboBoxItem Content="All"/>
+                    <ComboBoxItem Content="Science"/>
+                    <ComboBoxItem Content="Arts"/>
+                    <ComboBoxItem Content="Commerce"/>
+                    <ComboBoxItem Content="Technology"/>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock Text="Search:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox Width="260" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Search by name, id, instructor, or category"/>
+                <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="Students:" Margin="0,0,8,0"/>
+                    <TextBlock Text="{Binding TotalStudents}" FontWeight="Bold" Margin="0,0,16,0"/>
+                    <TextBlock Text="Courses:" Margin="0,0,8,0"/>
+                    <TextBlock Text="{Binding TotalCourses}" FontWeight="Bold" Margin="0,0,16,0"/>
+                    <TextBlock Text="Instructors:" Margin="0,0,8,0"/>
+                    <TextBlock Text="{Binding TotalInstructors}" FontWeight="Bold"/>
+                </StackPanel>
+            </StackPanel>
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.2*"/>
+                <ColumnDefinition Width="0.8*"/>
+            </Grid.ColumnDefinitions>
+            <DataGrid x:Name="CoursesGrid" Grid.Column="0" ItemsSource="{Binding FilteredCourses}" AutoGenerateColumns="False" IsReadOnly="True" MinRowHeight="32" SelectionChanged="OnCourseSelected" SelectedItem="{Binding SelectedCourse, Mode=TwoWay}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Course Id" Binding="{Binding Id}" Width="220"/>
+                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
+                    <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="140"/>
+                    <DataGridTextColumn Header="Instructor" Binding="{Binding InstructorName}" Width="220"/>
+                    <DataGridTextColumn Header="Enrolled" Binding="{Binding EnrolledStudentIds.Count}" Width="100"/>
+                </DataGrid.Columns>
+                <DataGrid.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Enroll Selected Student" Click="OnEnrollSelected"/>
+                        <MenuItem Header="Unenroll Selected Student" Click="OnUnenrollSelected"/>
+                    </ContextMenu>
+                </DataGrid.ContextMenu>
+            </DataGrid>
+
+            <StackPanel Grid.Column="1">
+                <GroupBox Header="Students" Margin="0,0,0,12" Padding="8">
+                    <ListBox ItemsSource="{Binding Students}" DisplayMemberPath="FullName" x:Name="StudentsList" Height="240" SelectedItem="{Binding SelectedStudent, Mode=TwoWay}" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                </GroupBox>
+
+                <GroupBox Header="Instructors" Margin="0,0,0,0" Padding="8">
+                    <ListBox ItemsSource="{Binding Instructors}" DisplayMemberPath="FullName" Height="160" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                </GroupBox>
+
+            </StackPanel>
+        </Grid>
+
+        <Expander Grid.Row="2" Margin="0,12,0,0" Header="Enrollments" IsExpanded="True">
+            <Grid Margin="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <DataGrid ItemsSource="{Binding SelectedStudentEnrollments}" AutoGenerateColumns="False" IsReadOnly="False" MinRowHeight="28" SelectedItem="{Binding SelectedEnrollmentItem, Mode=TwoWay}" SelectionChanged="OnEnrollmentSelectionChanged" CellEditEnding="OnEnrollmentCellEditEnding">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Course Id" Binding="{Binding CourseId}" Width="150"/>
+                        <DataGridTextColumn Header="Course" Binding="{Binding CourseName}" Width="*"/>
+                        <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="120"/>
+                        <DataGridTextColumn Header="Instructor" Binding="{Binding Instructor}" Width="200"/>
+                        <DataGridTextColumn Header="Grade" Binding="{Binding Grade, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="100"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="Enroll" Margin="0,0,8,0" Click="OnEnrollFromEnrollmentTab"/>
+                    <Button Content="Unenroll" Click="OnUnenrollFromEnrollmentTab"/>
+                </StackPanel>
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
+                    <TextBlock Text="Add to course:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox x:Name="EnrollCoursePicker" Width="300" ItemsSource="{Binding FilteredCourses}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedCourse, Mode=TwoWay}"/>
+                </StackPanel>
+            </Grid>
+        </Expander>
+    </Grid>
+</Window>
